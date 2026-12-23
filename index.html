@@ -872,6 +872,12 @@
             <div class="label">お子様のお名前（フリガナ）<span class="required">必須</span></div>
             <input type="text" id="Furigana" placeholder="お子様のお名前（フリガナ）を入力してください" oninput="saveInput('Furigana')">
 
+            <div class="label">双子のお子様のお名前<span style="font-size:12px; font-weight:normal; color:#666; margin-left:6px;">※双子の場合のみご入力ください</span></div>
+            <input type="text" id="twin" placeholder="双子のお子様のお名前を入力してください" oninput="saveInput('twin'); updateDisplayInfo();">
+
+            <div class="label">双子のお子様のお名前（フリガナ）</div>
+            <input type="text" id="twinFurigana" placeholder="双子のお子様のお名前（フリガナ）を入力してください" oninput="saveInput('twinFurigana'); updateDisplayInfo();">
+
             <div class="label">お子様の生年月日<span class="required">必須</span></div>
             <input type="text" id="birth" placeholder="お子様の生年月日を入力してください" oninput="saveInput('birth')">
 
@@ -958,7 +964,7 @@
         <div id="displayInfo"></div> <!-- ここに選択された情報を表示します -->
 
         <div style="text-align: center; color: #d90000; font-size: 13.5px; font-weight: bold; margin: 25px 0 15px 0; padding: 12px; background-color: #fff2f2; border-radius: 4px; border: 1px dashed #d90000; line-height: 1.4;">
-            ⚠️ 当日キャンセルはお客様のお持ちの回数1回<br>使用されますのでご注意下さい。
+            ⚠️ 2日前の17時以降のキャンセルはお客様のお持ちの回数1回<br>使用されますのでご注意下さい。
         </div>
 
         <button class="submit-button" onclick="submitForm()" id="section-message">予約を行う</button>
@@ -1112,6 +1118,8 @@
             const savedMunicipality = localStorage.getItem('Municipality');
             const savedchild = localStorage.getItem('child');
             const savedFurigana = localStorage.getItem('Furigana');
+            const savedTwin = localStorage.getItem('twin');
+            const savedTwinFurigana = localStorage.getItem('twinFurigana');
             const savedbirth = localStorage.getItem('birth');
             const savedTotalUsageCount = localStorage.getItem('totalUsageCount');
             const savedAnmmerCount = localStorage.getItem('anmmerCount');
@@ -1123,6 +1131,8 @@
             if (savedMunicipality) document.getElementById('Municipality').value = normalizeMunicipality(savedMunicipality);
             if (savedchild) document.getElementById('child').value = savedchild;
             if (savedFurigana) document.getElementById('Furigana').value = savedFurigana;
+            if (savedTwin) document.getElementById('twin').value = savedTwin;
+            if (savedTwinFurigana) document.getElementById('twinFurigana').value = savedTwinFurigana;
             if (savedbirth) document.getElementById('birth').value = savedbirth;
             if (savedTotalUsageCount) document.getElementById('totalUsageCount').value = savedTotalUsageCount;
             if (savedAnmmerCount) document.getElementById('anmmerCount').value = savedAnmmerCount;
@@ -1226,6 +1236,8 @@ function updateDisplayInfo() {
     const Municipality = document.getElementById('Municipality').value;
     const child = document.getElementById('child').value;
     const Furigana = document.getElementById('Furigana').value;
+    const twin = document.getElementById('twin').value;
+    const twinFurigana = document.getElementById('twinFurigana').value;
     const birth = document.getElementById('birth').value;
     const totalUsageCount = document.getElementById('totalUsageCount').value;
     const anmmerCount = document.getElementById('anmmerCount').value;
@@ -1299,6 +1311,16 @@ function updateDisplayInfo() {
         <div class="info-row">
             <p><span style="${labelStyle}"><strong>お子様のお名前（フリガナ）</strong></span> ${Furigana}</p>
             <button class="edit-button" onclick="scrollToElement('Furigana')">修正</button>
+        </div>
+        <hr>
+        <div class="info-row">
+            <p><span style="${labelStyle}"><strong>双子のお名前</strong></span> ${twin || 'なし'}</p>
+            <button class="edit-button" onclick="scrollToElement('twin')">修正</button>
+        </div>
+        <hr>
+        <div class="info-row">
+            <p><span style="${labelStyle}"><strong>双子のお名前（フリガナ）</strong></span> ${twinFurigana || 'なし'}</p>
+            <button class="edit-button" onclick="scrollToElement('twinFurigana')">修正</button>
         </div>
         <hr>
         <div class="info-row">
@@ -1656,6 +1678,8 @@ function updateDisplayInfo() {
                 Municipality: document.getElementById('Municipality').value.trim(),
                 child: document.getElementById('child').value.trim(),
                 Furigana: document.getElementById('Furigana').value.trim(),
+                twin: document.getElementById('twin').value.trim(),
+                twinFurigana: document.getElementById('twinFurigana').value.trim(),
                 birth: document.getElementById('birth').value.trim(),
                 totalUsageCount: document.getElementById('totalUsageCount').value.trim(),
                 anmmerCount: document.getElementById('anmmerCount').value.trim(),
@@ -1706,13 +1730,18 @@ function updateDisplayInfo() {
                 return;
             }
 
+            // 双子の入力がある場合のみ、メッセージに双子の行を追加
+            const twinText = (formData.twin || formData.twinFurigana)
+                ? `\n双子のお名前：${formData.twin}\n双子のお名前（フリガナ）：${formData.twinFurigana}`
+                : '';
+
             // LINEトークにメッセージを送信
             liff.sendMessages([{
                 type: 'text',
-                text: `【予約フォーム】\n産後ケア全利用回数：${formData.totalUsageCount}\nAnmmer利用回数：${formData.anmmerCount}\nお住まいの市町村：${formData.Municipality}\nお名前：${formData.name}\nお客様名（フリガナ）：${formData.nameFurigana}\n電話番号：${formData.phone}\nお子様のお名前：${formData.child}\nお子様のお名前（フリガナ）：${formData.Furigana}\nお子様の生年月日：${formData.birth}\n初産/経産：${formData.birthType}\nメニュー：${formData.selectedSymptom}\nオプション：${formData.options || 'なし'}\n希望日時：\n ${formData.dates[0]}\nメッセージ：${formData.message}`
+                text: `【予約フォーム】\n産後ケア全利用回数：${formData.totalUsageCount}\nAnmmer利用回数：${formData.anmmerCount}\nお住まいの市町村：${formData.Municipality}\nお名前：${formData.name}\nお客様名（フリガナ）：${formData.nameFurigana}\n電話番号：${formData.phone}\nお子様のお名前：${formData.child}\nお子様のお名前（フリガナ）：${formData.Furigana}${twinText}\nお子様の生年月日：${formData.birth}\n初産/経産：${formData.birthType}\nメニュー：${formData.selectedSymptom}\nオプション：${formData.options || 'なし'}\n希望日時：\n ${formData.dates[0]}\nメッセージ：${formData.message}`
             }]).then(() => {
                 /* メッセージ送信成功時の処理 */
-                alert('当日キャンセルは無いようにお願いいたします。');
+                alert('2日前の17時以降のキャンセルは無いようにお願いいたします。');
                 /* LIFFウィンドウを閉じる */
                 liff.closeWindow();
             }).catch((err) => {
